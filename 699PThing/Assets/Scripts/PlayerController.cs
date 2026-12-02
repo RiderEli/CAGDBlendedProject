@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 /* [Elizeo Nava]
  * [Created: 11/27/2026]
- * [Updated: 11/27/2026]
+ * [Updated: 11/28/2026]
  * [This is the main controller for the player]
  */
 public class PlayerController : MonoBehaviour
@@ -13,24 +13,31 @@ public class PlayerController : MonoBehaviour
     PlayerInput playerInput;
     InputAction playerMove;
 
-    [SerializeField] private float moveSpeed, jumpSpeed;
-    private Transform orientation;
-    private Rigidbody playerRB;
+    [Header("Movement Settings")]
+    [SerializeField] private float moveSpeed; 
+    [SerializeField] private float jumpSpeed;
 
+    [HideInInspector] public GroundChecker groundCheck;
+
+    private Rigidbody playerRB;
+    
     private Vector3 moveDirection;
+    private Vector3 playerDir;
 
     // Start is called before the first frame update
     private void Start()
     {
         playerRB = GetComponent<Rigidbody>();
-        orientation = GetComponent<Transform>();
+
+        groundCheck = transform.Find("GroundCheck").GetComponent<GroundChecker>();
+
         playerInput = GetComponent<PlayerInput>();
 
         playerMove = playerInput.actions.FindAction("Movement");
     }
 
     // Update is called once per frame
-    private void FixedUpdate()
+    private void Update()
     {
         MovePlayer();
     }
@@ -39,12 +46,19 @@ public class PlayerController : MonoBehaviour
     private void MovePlayer()
     {
         moveDirection = playerMove.ReadValue<Vector3>();
-        playerRB.position += new Vector3(moveDirection.x, 0, moveDirection.z) * moveSpeed * Time.deltaTime;
+        playerRB.position += new Vector3(moveDirection.x, 0, 0) * moveSpeed * Time.deltaTime;
     }
 
     //Player Inputs
-    public void Jump()
+    public void Jump(InputAction.CallbackContext context)
     {
+        if (!context.started) return;
 
+        if (groundCheck.isGrounded == true)
+        {
+            playerRB.AddForce(Vector3.up * jumpSpeed, ForceMode.Impulse);
+        }
+        else if (groundCheck.isGrounded == false) return;
     }
+
 }
